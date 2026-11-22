@@ -1,29 +1,30 @@
 
-Write-Host "`n========== WORK LAPTOP IDENTITY =========="
+Write-Host "`n========== CITRIX SESSION IDENTITY =========="
 hostname
 whoami
+
+Write-Host "`n========== SESSION INFORMATION =========="
+$env:SESSIONNAME
+query session
 
 Write-Host "`n========== IP CONFIGURATION =========="
 Get-NetIPConfiguration
 
-Write-Host "`n========== NETWORK PROFILES =========="
-Get-NetConnectionProfile
-
 Write-Host "`n========== NETWORK ADAPTERS =========="
 Get-NetAdapter |
-    Format-Table Name, InterfaceDescription, Status, LinkSpeed
+    Format-Table Name, InterfaceDescription, Status
 
-Write-Host "`n========== IPV4 ROUTES =========="
-Get-NetRoute -AddressFamily IPv4 |
-    Sort-Object DestinationPrefix, RouteMetric |
-    Format-Table DestinationPrefix, NextHop, InterfaceAlias, RouteMetric -AutoSize
+Write-Host "`n========== NETWORK ROUTES =========="
+route print -4
 
-Write-Host "`n========== LOCAL ROUTE TO PERSONAL LAPTOP =========="
-Test-NetConnection 192.168.31.96 -DiagnoseRouting -InformationLevel Detailed
+Write-Host "`n========== PERSONAL LAPTOP CONNECTIVITY =========="
+Test-NetConnection 192.168.31.96 -Port 445
 
-Write-Host "`n========== SMB CLIENT STATUS =========="
-Get-Service LanmanWorkstation |
-    Format-Table Name, Status, StartType
+Write-Host "`n========== PERSONAL LAPTOP HTTP PORT =========="
+Test-NetConnection 192.168.31.96 -Port 8000
 
-Write-Host "`n========== SMB PORT TEST =========="
-Test-NetConnection 192.168.31.96 -Port 445 -InformationLevel Detailed
+Write-Host "`n========== CITRIX DRIVE MAPPINGS =========="
+Get-PSDrive -PSProvider FileSystem
+
+Write-Host "`n========== MAPPED NETWORK DRIVES =========="
+net use
